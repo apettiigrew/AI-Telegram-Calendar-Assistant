@@ -10,8 +10,6 @@
 
 An **AI-powered calendar assistant** built with **n8n** that allows users to manage their calendar through **Telegram** using natural language. The system leverages **OpenAI agents** and **Gmail-based calendar signals** to create, update, and manage events through conversational requests.
 
----
-
 ## Table of Contents
 
 * [About the Project](#about-the-project)
@@ -24,8 +22,6 @@ An **AI-powered calendar assistant** built with **n8n** that allows users to man
 * [Limitations](#limitations)
 * [License](#license)
 
----
-
 ## About the Project
 
 This project consists of **two coordinated n8n workflows** that together form a conversational AI calendar assistant.
@@ -33,8 +29,6 @@ This project consists of **two coordinated n8n workflows** that together form a 
 The **main workflow** receives user messages from Telegram and forwards them to an OpenAI-powered agent for intent understanding. When calendar actions are required, the agent invokes a **sub-workflow** that connects to a dedicated calendar management agent. This secondary agent uses Gmail data and calendar logic to create, modify, or retrieve events.
 
 The system is designed to feel natural, responsive, and fully automated.
-
----
 
 ## Features
 
@@ -45,8 +39,6 @@ The system is designed to feel natural, responsive, and fully automated.
 * Gmail integration for calendar context
 * Modular and extensible n8n design
 
----
-
 ## Workflow Overview
 
 1. User sends a message via Telegram
@@ -56,8 +48,6 @@ The system is designed to feel natural, responsive, and fully automated.
 5. Calendar agent manages events using Gmail data
 6. Response is sent back to the user on Telegram
 
----
-
 ## Built With
 
 * **n8n**
@@ -65,8 +55,6 @@ The system is designed to feel natural, responsive, and fully automated.
 * **Telegram Bot API**
 * **Gmail API**
 * **Google Calendar (via Gmail context)**
-
----
 
 ## Getting Started
 
@@ -85,8 +73,6 @@ The system is designed to feel natural, responsive, and fully automated.
 4. Link the main workflow to the calendar sub-workflow
 5. Activate workflows
 
----
-
 ## Configuration
 
 You can customize:
@@ -96,8 +82,6 @@ You can customize:
 * Calendar rules and conflict handling
 * Timezone and date parsing logic
 * Notification and confirmation messages
-
----
 
 ## Usage
 
@@ -109,25 +93,8 @@ Send natural language messages such as:
 
 The assistant handles the rest automatically.
 
----
-
 ## Limitations
 
 * Requires Gmail and calendar access
 * Accuracy depends on natural language clarity
 * API usage subject to OpenAI and Telegram limits
-
----
-
-## License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-If you want, I can also:
-
-* Add **architecture diagrams**
-* Create **separate READMEs per workflow**
-* Optimize this for **public demos**
-* Simplify it for **non-technical users**
