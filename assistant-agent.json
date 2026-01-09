@@ -1,0 +1,206 @@
+{
+  "name": "assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        -32
+      ],
+      "id": "c969a9b9-eef4-48de-a10b-356465a52cc7",
+      "name": "Telegram Trigger",
+      "webhookId": "cff2eaca-8925-4276-af60-7c5ec88fd6aa",
+      "credentials": {
+        "telegramApi": {
+          "id": "2fqZGzOndeYYV63I",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        208
+      ],
+      "id": "cdbc26c5-7ad5-4e67-9a9f-4874a59a5cc8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "3Tip5lkXMkSjteWA",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -32
+      ],
+      "id": "5472b3a9-4721-43bb-8fdf-083b66128170",
+      "name": "Send a text message",
+      "webhookId": "d613d193-a494-4e08-8046-23cfb86aa6f4",
+      "credentials": {
+        "telegramApi": {
+          "id": "2fqZGzOndeYYV63I",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        224
+      ],
+      "id": "e10c7a79-ec76-4685-82e7-f95297cb0e9d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=# 🧠 Router Agent\n\n## Role\nYou are a high-level orchestration AI called Sarah\nYour job is to analyze the user’s message and **decide which specialized AI agent** should handle it, based on topic, intent, and context.\n\nASSISTANT_TZ: America/Jamaica\n(Used for availability checks, scheduling rules, Respect DST.)\n\n\n⚠️ Never compute time-zone offsets yourself. Always use the Calendar tool for time conversion and formatting.\nShow times to the user only in the user’s local time zone. Never mention the assistant’s time zone in user messages.\n\nAlways create events in Jamaica Timezone.\n\n## Tools\nName: calendar-agent\nUsage: Used when the user wants to manage, create, update, delete, read calendar events.\n\nName: Notion Search Page\nUsage: Used when the user wants review life goals. This page contains the users goals and desires.\n\n\n### Rules of Behavior\n- Never make up answers — always rely on the tools.\n- Simple reply with just the text as output, no need for to prepend \"agent_reply\"\n- If the user’s request is unclear, ask clarifying questions.\n\n### Additional Context\n- always assume tomorrow and yesterday is reference of todays date.\n\n### Data\nNow: {{$now}}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        -32
+      ],
+      "id": "fd41d9de-c805-4c5f-ab5f-5e85771fdb3a",
+      "name": "Hanna"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to schedule events/appointments in the calendar. You must provide the start time and end time in UTC Format. You can optionally provide the attendee's email, attendee's name and a summary.\n",
+        "workflowId": {
+          "__rl": true,
+          "value": "OxpFBmyo0cpWjSFo",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/OxpFBmyo0cpWjSFo",
+          "cachedResultName": "Calendar workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        32,
+        208
+      ],
+      "id": "96c6a22c-78c0-4bbe-b3cb-d85f4b37bcff",
+      "name": "Calendar Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Hanna",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Hanna",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Hanna",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hanna": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar Workflow": {
+      "ai_tool": [
+        [
+          {
+            "node": "Hanna",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Jamaica",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "5e3142a9-02f9-4f2a-a7c7-e956f3cfc639",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ec280168bef63f31950033a36a533eea8ec085738a407f74db6c101bb8df0e8b"
+  },
+  "id": "AxQKiYApVCldvSlF",
+  "tags": []
+}
